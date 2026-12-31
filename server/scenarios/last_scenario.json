@@ -1,0 +1,74 @@
+{
+  "nodes": [
+    {
+      "id": "HMI_Bridge_1",
+      "properties": {
+        "alert_prob": 0.1,
+        "vuln": 0.55,
+        "type": "HMI_Bridge"
+      }
+    },
+    {
+      "id": "PLC_Ballast_1",
+      "properties": {
+        "alert_prob": 0.07,
+        "vuln": 0.58,
+        "type": "PLC_Ballast"
+      }
+    },
+    {
+      "id": "Firewall_1",
+      "properties": {
+        "alert_prob": 0.02,
+        "vuln": 0.2,
+        "type": "Firewall"
+      }
+    },
+    {
+      "id": "Radar_System_1",
+      "properties": {
+        "alert_prob": 0.04,
+        "vuln": 0.4,
+        "type": "Radar_System"
+      }
+    },
+    {
+      "id": "Radar_System_2",
+      "properties": {
+        "alert_prob": 0.04,
+        "vuln": 0.4,
+        "type": "Radar_System"
+      }
+    },
+    {
+      "id": "Radar_System_3",
+      "properties": {
+        "alert_prob": 0.04,
+        "vuln": 0.4,
+        "type": "Radar_System"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "source": "Firewall_1",
+      "target": "HMI_Bridge_1"
+    },
+    {
+      "source": "HMI_Bridge_1",
+      "target": "PLC_Ballast_1"
+    },
+    {
+      "source": "PLC_Ballast_1",
+      "target": "Radar_System_3"
+    },
+    {
+      "source": "Radar_System_3",
+      "target": "Radar_System_1"
+    },
+    {
+      "source": "HMI_Bridge_1",
+      "target": "Radar_System_2"
+    }
+  ]
+}

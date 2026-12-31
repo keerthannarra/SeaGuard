@@ -16,7 +16,7 @@ The frontend lets you create a maritime network topology, choose a MAPPO or IPPO
 
 ```text
 SeaGuard/
-├── backend/                  Flask API and simulation engine
+├── server/                   Flask API and simulation engine
 │   ├── app.py                API routes, Socket.IO events, and reports
 │   ├── agents/               MAPPO and IPPO agents
 │   ├── adapters/             Model, observation, and action adapters
@@ -24,22 +24,23 @@ SeaGuard/
 │   ├── models/               MAPPO model checkpoint
 │   ├── scenarios/            Backend scenario and latest attack log
 │   └── requirements.txt
-├── frontend/                 React application built with Vite
-│   ├── package.json
-│   └── src/
-│       ├── components/       Shared UI and simulation visualizations
-│       └── pages/            Landing, Playground, About, Contact, Manual
+├── src/                      React application built with Vite
+│   ├── components/           Shared UI and simulation visualizations
+│   └── pages/                Landing, Playground, About, Contact, Manual
 ├── scenarios/                Scenario data at the repository root
-└── CyberBattleSim/           Optional location for the upstream dependency
+├── package.json              Frontend dependencies and scripts
+└── vite.config.js
 ```
 
 ## Prerequisites
 
-- Python 3.10 or newer.
+- Python 3.11 (recommended and required for the pinned CyberBattleSim dependencies).
+- Git, for installing CyberBattleSim directly from its upstream repository.
 - Node.js 18 or newer and npm.
-- CyberBattleSim installed in the Python environment so that `import cyberbattle` works. The `CyberBattleSim/` directory in this checkout is empty; install or provide the upstream project separately, following its installation instructions.
 
-`backend/requirements.txt` lists Flask, Flask-SocketIO, Flask-CORS, Flask-Mail, eventlet, and PyTorch. The backend also imports ReportLab, Gymnasium, NumPy, and CyberBattleSim, which are not listed there. Install the first three in the backend environment if they are not already available through your CyberBattleSim setup; install CyberBattleSim separately.
+Python 3.14 is not supported by the NumPy version pinned by CyberBattleSim. Use Python 3.11 for the backend virtual environment.
+
+`server/requirements.txt` includes the backend dependencies and installs CyberBattleSim from `https://github.com/microsoft/CyberBattleSim.git`.
 
 ## Run locally
 
@@ -47,28 +48,32 @@ Open two terminals from the repository root.
 
 ### 1. Start the backend
 
-```bash
-cd backend
-python -m venv .venv
-source .venv/bin/activate
+```powershell
+cd server
+py -3.11 -m venv .venv
+.\.venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
-python -m pip install gymnasium numpy reportlab
+python -c "import cyberbattle; print(cyberbattle.__file__)"
 python app.py
 ```
 
-If the CyberBattleSim package is not already available in that environment, install it separately before starting the backend. The server listens on `http://localhost:5000`. Start it from the `backend/` directory: the model checkpoint and scenario files are loaded using paths relative to that working directory.
+The server listens at `http://localhost:5000`. Start it from `server/` so model checkpoint and scenario paths resolve correctly.
 
-On Windows PowerShell, activate the environment with:
+To recreate an existing environment created with a different Python version:
 
 ```powershell
+deactivate
+Remove-Item -Recurse -Force .venv
+py -3.11 -m venv .venv
 .\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
 ```
 
 ### 2. Start the frontend
 
 ```bash
-cd frontend
 npm install
 npm run dev
 ```
@@ -78,7 +83,6 @@ Open the local URL printed by Vite (usually `http://localhost:5173`). The playgr
 To create a production frontend build:
 
 ```bash
-cd frontend
 npm run build
 ```
 
@@ -90,7 +94,7 @@ npm run build
 4. Follow live node state, events, MITRE ATT&CK technique tags, and kill-chain progress.
 5. Download a PDF report after the simulation.
 
-The backend persists the current scenario and latest attack log under `backend/scenarios/`. Running another simulation replaces the latest saved scenario/log.
+The backend persists the current scenario and latest attack log under `server/scenarios/`. Running another simulation replaces the latest saved scenario/log.
 
 ## Backend API and live events
 
@@ -108,6 +112,6 @@ The backend streams simulation events over Socket.IO. The playground listens for
 
 ## Notes
 
-- The MAPPO checkpoint is `backend/models/final-torch.model` and is loaded by the backend.
+- The MAPPO checkpoint is `server/models/final-torch.model` and is loaded by the backend.
 - The simulation environment is backed by CyberBattleSim; the playground's maritime topology is presented in the UI and is not itself a separate CyberBattleSim installation.
 - Contact form delivery depends on SMTP configuration in the backend.

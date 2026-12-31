@@ -1,7 +1,0 @@
-flask
-flask-socketio
-flask-cors
-Flask-Mail
-eventlet
-torch
-reportlab
